@@ -190,7 +190,8 @@ function renderBoard(model, prs) {
     statusBar(leaves, model.statuses, { big: true }),
     h('ul', { class: 'legend' }, present.map((s) => h('li', {},
       h('span', { class: 'dot', style: { background: colorVar(s.color) } }),
-      `${s.name} `, h('b', {}, String(model.counts[s.name] ?? 0)))))));
+      `${s.name} `, h('b', {}, String(model.counts[s.name] ?? 0))))),
+    milestoneBar(model)));
 
   const current = model.groups.filter((g) => g.current);
   if (current.length) {
@@ -213,6 +214,30 @@ function renderBoard(model, prs) {
   if (prs?.failed) $main.append(h('p', { class: 'muted small center' }, 'Some pull requests could not be read with this token.'));
 
   if (model.url) $main.append(h('p', { class: 'center foot' }, h('a', { href: model.url, target: '_blank', rel: 'noopener' }, 'Open the project on GitHub')));
+}
+
+// The milestones themselves, by their own status: how far to reaching them all.
+function milestoneBar(model) {
+  const heads = model.groups.map((g) => g.head).filter(Boolean);
+  if (heads.length < 2) return null;
+  const reached = heads.filter((i) => i.category === 'done').length;
+  return h('div', { class: 'ms' },
+    h('div', { class: 'ms-top' },
+      h('span', {}, h('b', {}, String(reached)), ` of ${heads.length} milestones reached`),
+      h('span', { class: 'ms-pct' }, `${Math.round((reached / heads.length) * 100)} %`)),
+    milestoneTrack(heads, model.statuses));
+}
+
+function milestoneTrack(heads, statuses) {
+  // One cell per milestone, in order, coloured by its status: the roadmap in a line.
+  const track = h('div', { class: 'ms-track', role: 'img' });
+  for (const i of heads) {
+    const s = statuses.find((x) => x.name === i.status);
+    track.append(h('span', { class: `ms-cell ${i.category}`, title: `${i.key ?? i.text}: ${i.status ?? 'no status'}`,
+      style: { background: i.category === 'idle' ? 'var(--line)' : colorVar(s?.color) } }));
+  }
+  track.setAttribute('aria-label', heads.map((i) => `${i.key ?? i.text} ${i.status ?? ''}`).join(', '));
+  return track;
 }
 
 function prRow(p, when, merged = false) {

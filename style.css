@@ -237,3 +237,11 @@ h2 .count { font-weight: 600; background: var(--line); color: var(--ink); border
 .item .text { color: var(--muted); }
 .group.empty > summary { padding-top: 12px; padding-bottom: 12px; }
 .group.empty .g-title { font-weight: 500; }
+
+/* ---- milestones, one cell each ---- */
+.ms { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ms-top { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.ms-top b { color: var(--ink); font-weight: 650; }
+.ms-pct { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ms-track { display: flex; gap: 3px; }
+.ms-cell { flex: 1; height: 6px; border-radius: 3px; }
