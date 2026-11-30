@@ -1,4 +1,4 @@
-import { parseProjectUrl, buildModel, prsFor, ago, checkState } from './model.js';
+import { parseProjectUrl, buildModel, barOrder, prsFor, ago, checkState } from './model.js';
 import { fetchProject, fetchPullRequests } from './api.js';
 
 const CONFIG_KEY = 'pocket-roadmap.config';
@@ -115,7 +115,7 @@ function statusBar(items, statuses, { big = false } = {}) {
   const total = items.length;
   const bar = h('div', { class: big ? 'bar-track big' : 'bar-track', role: 'img' });
   const parts = [];
-  for (const s of statuses) {
+  for (const s of barOrder(statuses)) {
     const n = items.filter((i) => i.status === s.name).length;
     if (!n) continue;
     parts.push(`${n} ${s.name}`);
@@ -180,7 +180,7 @@ function groupCard(g, model, prs, open) {
 function renderBoard(model, prs) {
   const leaves = model.leaves;
   const done = leaves.filter((i) => i.category === 'done').length;
-  const present = model.statuses.filter((s) => leaves.some((i) => i.status === s.name));
+  const present = barOrder(model.statuses).filter((s) => leaves.some((i) => i.status === s.name));
 
   $main.append(h('section', { class: 'card summary' },
     h('div', { class: 'sum-top' },

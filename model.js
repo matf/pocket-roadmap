@@ -31,6 +31,16 @@ export function category(name, closed = false) {
 
 const RANK = { active: 0, ready: 1, idle: 2, done: 3 };
 
+const BAR_RANK = { done: 0, active: 1, ready: 2, idle: 3 };
+
+/** The statuses in the order a status bar shows them: done, in progress, ready, the rest; the field's order within each. */
+export function barOrder(statuses) {
+  return (statuses ?? [])
+    .map((s, i) => ({ s, i, r: BAR_RANK[s.category ?? category(s.name)] ?? BAR_RANK.idle }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map((x) => x.s);
+}
+
 /**
  * project: GitHub's projectV2 object with every item page merged into items.nodes.
  * Returns { title, url, statuses, groups, leaves }.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseProjectUrl, splitTitle, category, buildModel, prsFor } from '../model.js';
+import { parseProjectUrl, splitTitle, category, barOrder, buildModel, prsFor } from '../model.js';
 
 test('reads a project address of an organization or a user', () => {
   assert.deepEqual(parseProjectUrl('https://github.com/orgs/acme/projects/3/views/1'), { kind: 'organization', owner: 'acme', number: 3 });
@@ -22,6 +22,15 @@ test('reads what a status means', () => {
   assert.equal(category('Done'), 'done');
   assert.equal(category('Reached'), 'done');
   assert.equal(category(null, true), 'done');
+});
+
+test('orders the bar: done, in progress, ready, the rest, the field order within each', () => {
+  const statuses = ['Not started', 'Not ready', 'Ready', 'In progress', 'In review', 'Done', 'Reached']
+    .map((name) => ({ name, category: category(name) }));
+  assert.deepEqual(barOrder(statuses).map((s) => s.name),
+    ['Done', 'Reached', 'In progress', 'In review', 'Ready', 'Not started', 'Not ready']);
+  assert.deepEqual(barOrder([{ name: 'Backlog' }, { name: 'Shipped' }]).map((s) => s.name), ['Shipped', 'Backlog']);
+  assert.deepEqual(barOrder(undefined), []);
 });
 
 const sv = (name) => ({ __typename: 'ProjectV2ItemFieldSingleSelectValue', name, field: { name: 'Status' } });
