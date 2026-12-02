@@ -150,6 +150,16 @@ function itemRow(item, statuses, prs) {
     linked.length ? h('span', { class: 'prs' }, linked.map(prChip)) : null);
 }
 
+// A sub-issue of an item (a feature's follow-ups): a quiet line under it, not counted.
+function subRow(sub, statuses) {
+  const s = statuses.find((x) => x.name === sub.status);
+  return h('li', { class: `item sub ${sub.category}` },
+    h('span', { class: 'dot', style: { background: colorVar(s?.color) }, title: sub.status ?? '' }),
+    h('a', { class: 'item-main', href: sub.url ?? '#', target: '_blank', rel: 'noopener' },
+      h('span', { class: 'key' }, sub.key ?? sub.text),
+      h('span', { class: 'text' }, `#${sub.number}${sub.category === 'done' ? ' · closed' : ''}`)));
+}
+
 function groupCard(g, model, prs, open) {
   const doneText = g.items.length ? `${g.done}/${g.items.length}` : '';
   const summary = h('summary', {},
@@ -162,7 +172,8 @@ function groupCard(g, model, prs, open) {
       h('span', { class: 'g-count' }, doneText)) : null);
   const openItems = g.items.filter((i) => i.category !== 'done');
   const doneItems = g.items.filter((i) => i.category === 'done');
-  const rows = (list) => h('ul', { class: 'items' }, list.map((i) => itemRow(i, model.statuses, prs.open)));
+  const rows = (list) => h('ul', { class: 'items' }, list.flatMap((i) =>
+    [itemRow(i, model.statuses, prs.open), ...(i.subs ?? []).map((s) => subRow(s, model.statuses))]));
   let body;
   if (!g.items.length) body = h('p', { class: 'muted small pad' }, 'No items yet.');
   else if (openItems.length && doneItems.length) {

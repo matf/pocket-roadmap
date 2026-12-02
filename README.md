@@ -24,6 +24,8 @@ project live from GitHub's API with your own token.
 - **Milestones** are issues that have sub-issues: each becomes a card with its sub-issues and a
   bar of their statuses, in the project's order. Without parent issues, items are grouped by
   their *Milestone* field.
+- **Sub-issues of an item** (a feature's follow-ups, say) show as a quiet line under that item,
+  with their number. They never become a milestone of their own and do not count in the bars.
 - **Status** comes from the project's *Status* field, coloured as on GitHub. Names such as
   *Done* or *Reached* count as done; *In progress* puts a milestone under **Now**.
 - **Pull requests** of the project's repositories are listed when open, and linked to an item

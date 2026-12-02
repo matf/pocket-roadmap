@@ -84,12 +84,22 @@ export function buildModel(project) {
     }
   }
 
+  // Only top-level items head a group. An item's own sub-issues (a feature's follow-ups, a
+  // sub-issue of a sub-issue) are not milestones: they hang under that item, outside the counts.
+  const onProject = (i) => Boolean(i.parentId && byContent.has(i.parentId));
+  const descendants = (i) => (children.get(i.contentId) ?? []).flatMap((c) => [c, ...descendants(c)]);
+  for (const i of items) i.subs = [];
+
   const groups = [];
   if (children.size > 0) {
     const orphans = [];
     for (const i of items) {
-      if (children.has(i.contentId)) groups.push({ head: i, items: children.get(i.contentId) });
-      else if (!(i.parentId && byContent.has(i.parentId))) {
+      if (onProject(i)) continue;
+      if (children.has(i.contentId)) {
+        const members = children.get(i.contentId);
+        for (const m of members) m.subs = descendants(m);
+        groups.push({ head: i, items: members });
+      } else {
         // A head without children yet (a later milestone) is a group of its own.
         if (looksLikeHead(i, items)) groups.push({ head: i, items: [] });
         else orphans.push(i);

@@ -79,3 +79,15 @@ test('finds the pull requests that name an item', () => {
   assert.deepEqual(prsFor('a.two', prs).map((p) => p.number), [7]);
   assert.deepEqual(prsFor(null, prs), []);
 });
+
+test('a sub-issue of an item hangs under it, never as a milestone or in the counts', () => {
+  const nested = structuredClone(project);
+  nested.items.nodes.push(issue('I6', 'Follow-ups: a.one', 'Ready', 'I2'), issue('I7', 'Follow-ups: deeper', 'Ready', 'I6'));
+  const m = buildModel(nested);
+  assert.deepEqual(m.groups.map((g) => g.key ?? g.title), ['M1', 'M2', 'Other']);
+  const one = m.groups[0].items.find((i) => i.key === 'a.one');
+  assert.deepEqual(one.subs.map((s) => s.number), [6, 7]);
+  assert.equal(m.leaves.length, 3);
+  assert.deepEqual(m.counts, { Done: 1, 'In progress': 1, Ready: 1 });
+  assert.equal(m.groups[0].done, 1);
+});

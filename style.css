@@ -157,6 +157,11 @@ h2 .count { font-weight: 600; background: var(--line); color: var(--ink); border
 .item .key { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
 .item .text { font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .item.done .key { color: var(--muted); font-weight: 550; }
+.item.sub { padding-left: 40px; align-items: flex-start; }
+.item.sub .item-main { border-top: 0; padding: 0 0 10px; margin-top: -4px; flex-direction: row; align-items: baseline; gap: 8px; }
+.item.sub .key { font-size: 13px; font-weight: 550; color: var(--muted); }
+.item.sub .text { font-size: 13px; }
+.item.sub .dot { width: 6px; height: 6px; margin-top: 3px; }
 .item.active .key::after { content: ""; }
 .prs { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 
